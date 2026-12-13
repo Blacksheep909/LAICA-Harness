@@ -386,8 +386,17 @@ public static class HarnessTests
                     "assistant rules prepended to first message"
                 );
                 Check(got.Contains("done:"), "turn completes");
-                var files = Dicts(m.Files(sid, "")).Where(f => (string)f["Name"] != "HANDOFF.md").ToArray(); // a tag-team chat may write its own notes file here
-                Check(files.Length == 2 && (bool)files[0]["Dir"], "file list shows folder then file");
+                var files = Dicts(m.Files(sid, ""))
+                    .Where(f => (string)f["Name"] == "sub" || (string)f["Name"] == "a.txt")
+                    .ToArray();
+                Check(
+                    files.Length == 2
+                        && (string)files[0]["Name"] == "sub"
+                        && (bool)files[0]["Dir"]
+                        && (string)files[1]["Name"] == "a.txt"
+                        && !(bool)files[1]["Dir"],
+                    "file list shows folder then file"
+                );
                 var doc = (Dictionary<string, object>)m.ReadFile(sid, "a.txt");
                 Check((string)doc["Text"] == "hello", "file read");
                 m.WriteFile(sid, "a.txt", "changed");

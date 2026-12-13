@@ -1,5 +1,6 @@
 {
   "name": "laica-desktop",
+  "homepage": "https://github.com/Blacksheep909/LAICA-Harness",
   "productName": "LAICA",
   "version": "0.25.2",
   "description": "LAICA for macOS and Linux: an Electron window around the same engine and interface as the Windows app.",

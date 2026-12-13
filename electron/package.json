@@ -1,7 +1,7 @@
 {
   "name": "laica-desktop",
   "productName": "LAICA",
-  "version": "0.25.0",
+  "version": "0.25.2",
   "description": "LAICA for macOS and Linux: an Electron window around the same engine and interface as the Windows app.",
   "main": "main.js",
   "private": true,

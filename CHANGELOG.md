@@ -3,6 +3,12 @@
 LAICA follows [Semantic Versioning](https://semver.org/). The `VERSION` file is the single source of truth: the build stamps it into the executable, `release.json`, `package.json` and the backend state.
 Every release is made with `Release-Edition.ps1`, which builds, runs every test suite, snapshots the source into `editions\v<version>\source.zip`, archives the previously installed edition into `editions\v<old>\installed.zip`, then overwrites the installed program. User data is never touched. See `RELEASE.md`.
 
+## [0.25.2]
+
+### Security
+- Browser access listens only on localhost, including when an older configuration enabled direct LAN access. To connect from another device, use an authenticated encrypted tunnel.
+- The macOS and Linux desktop source now uses Electron 45.7.0 with the renderer sandbox enabled.
+
 ## [0.25.1]
 
 ### Fixed

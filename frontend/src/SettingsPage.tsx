@@ -11,7 +11,7 @@ import {useCallback,useEffect,useState} from 'react';
 import {Button,Modal,Switch,useToast} from './ui/controls';
 import {Glass} from './ui/kit';
 import {Select} from './GlassSelect';
-import {Plus,Trash2,Pencil,Send,Globe,ShieldAlert,Copy} from 'lucide-react';
+import {Plus,Trash2,Pencil,Send,ShieldAlert,Copy} from 'lucide-react';
 import {request,subscribe,isDesktop,viaHttp} from './bridge';
 import {useHarness,modeLabel} from './harness-store';
 import type {Service,Model} from './types';
@@ -19,7 +19,7 @@ import type {Service,Model} from './types';
 export const CSS_KEY='laica-custom-css';
 interface Item { Name:string; Source:string; Target:string; Detail:string }
 interface Agent { Id:string; Name:string; Command:string; Args:string; Parser:string }
-interface RemoteStatus { Enabled:boolean; Running:boolean; Port:number; Lan:boolean; HasPassword:boolean; Urls:string[]; Error:string|null; Sessions:number }
+interface RemoteStatus { Enabled:boolean; Running:boolean; Port:number; HasPassword:boolean; Urls:string[]; Error:string|null; Sessions:number }
 interface Channels { Telegram:{Enabled:boolean;HasToken:boolean;Connected:boolean;Error:string|null;Bot:string|null;Chats:string[];Harness:string;Cwd:string;Mode:string;ServiceId:string;Model:string}; Webhooks:{Id:string;Name:string;Kind:string}[] }
 const blankAgent:Agent={Id:'',Name:'',Command:'',Args:'',Parser:'text'};
 const tabs=[['agents','Agents'],['mcp','MCP & skills'],['remote','Remote access'],['channels','Channels'],['appearance','Appearance']] as const;
@@ -84,15 +84,14 @@ function McpTab({fail}:{fail:Fail}){
 
 function RemoteTab({fail}:{fail:Fail}){
   const {toast}=useToast();
-  const [st,setSt]=useState<RemoteStatus|null>(null),[enabled,setEnabled]=useState(false),[port,setPort]=useState(8977),[lan,setLan]=useState(false),[password,setPassword]=useState('');
-  const load=useCallback(()=>request<RemoteStatus>('remoteStatus').then(s=>{setSt(s);setEnabled(s.Enabled);setPort(s.Port);setLan(s.Lan);}).catch(fail('Could not read remote settings')),[fail]);
+  const [st,setSt]=useState<RemoteStatus|null>(null),[enabled,setEnabled]=useState(false),[port,setPort]=useState(8977),[password,setPassword]=useState('');
+  const load=useCallback(()=>request<RemoteStatus>('remoteStatus').then(s=>{setSt(s);setEnabled(s.Enabled);setPort(s.Port);}).catch(fail('Could not read remote settings')),[fail]);
   useEffect(()=>{load();},[load]);
-  const apply=()=>request<RemoteStatus>('remoteConfigure',{Enabled:enabled,Port:port,Lan:lan,Password:password||undefined}).then(s=>{setSt(s);setPassword('');toast({title:s.Running?'Remote access is on':'Remote access is off'});}).catch(fail('Could not apply'));
-  return <Glass material="regular" className="setting-card"><span className="eyebrow">REMOTE ACCESS</span><h2>Use LAICA from another browser</h2><p>Opens LAICA's interface on a web address so you can reach your chats and agents from a phone, tablet or another computer. It is off until you set a password.</p>
-    <div className="remote-warn"><ShieldAlert size={16}/><span>Anyone with the password can run agents, read files and change files on this computer. Use a long, unique password. The connection is not encrypted, so only allow your home or office network, or put LAICA behind a VPN or tunnel you trust.</span></div>
+  const apply=()=>request<RemoteStatus>('remoteConfigure',{Enabled:enabled,Port:port,Password:password||undefined}).then(s=>{setSt(s);setPassword('');toast({title:s.Running?'Remote access is on':'Remote access is off'});}).catch(fail('Could not apply'));
+  return <Glass material="regular" className="setting-card"><span className="eyebrow">REMOTE ACCESS</span><h2>Use LAICA from another browser</h2><p>Opens LAICA's interface in a browser on this computer. It is off until you set a password.</p>
+    <div className="remote-warn"><ShieldAlert size={16}/><span>Anyone with the password can run agents, read files and change files on this computer. Use a long, unique password. Direct LAN access is disabled. To connect from another device, use an authenticated encrypted tunnel to localhost. Do not expose this port to the internet.</span></div>
     <div className="form-grid" style={{marginTop:16}}>
       <label className="chk"><input type="checkbox" checked={enabled} onChange={e=>setEnabled(e.target.checked)}/> Turn on remote access</label><label>Port<input className="hinput" type="number" min={1024} max={65535} value={port} onChange={e=>setPort(Number(e.target.value))}/></label>
-      <label className="full chk"><input type="checkbox" checked={lan} onChange={e=>setLan(e.target.checked)}/><Globe size={13}/> Allow other devices on my network (otherwise only this computer can connect)</label>
       <label className="full">{st?.HasPassword?'New password (leave blank to keep the current one)':'Password (at least 8 characters)'}<input className="hinput" type="password" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)}/></label>
       <div className="full dialog-actions"><Button variant="primary" disabled={enabled&&!st?.HasPassword&&password.length<8} onClick={apply}>Apply</Button></div></div>
     {st?.Error&&<p className="error-text">{st.Error}</p>}

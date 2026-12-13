@@ -12,7 +12,7 @@ using System.Web.Script.Serialization;
 namespace Laica
 {
     /// <summary>
-    /// Optional remote access: serves LAICA's own interface over HTTP and forwards the same commands the desktop window uses.
+    /// Optional browser access: serves LAICA's own interface over loopback HTTP and forwards the same commands the desktop window uses.
     /// Off by default. Every command needs a bearer token obtained with the password; only backend commands are reachable
     /// (native dialogs, restart and the remote settings themselves live in the desktop host and cannot be called remotely).
     /// </summary>
@@ -64,6 +64,8 @@ namespace Laica
             backend.Harness.Changed += () =>
                 Broadcast(new Dictionary<string, object> { { "Type", "harnessSessions" } });
             backend.Channels.Changed += () => Broadcast(new Dictionary<string, object> { { "Type", "channels" } });
+            // Older configurations may have enabled plaintext LAN access. Keep browser access local.
+            settings.Lan = false;
             if (settings.Enabled && !String.IsNullOrEmpty(settings.Hash))
                 TryStart();
         }
@@ -73,15 +75,7 @@ namespace Laica
         {
             var urls = new List<string>();
             if (listener != null)
-            {
                 urls.Add("http://localhost:" + settings.Port + "/");
-                if (settings.Lan)
-                    foreach (
-                        var ip in Dns.GetHostAddresses(Dns.GetHostName())
-                            .Where(a => a.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(a))
-                    )
-                        urls.Add("http://" + ip + ":" + settings.Port + "/");
-            }
             return new Dictionary<string, object>
             {
                 { "Enabled", settings.Enabled },
@@ -106,6 +100,8 @@ namespace Laica
 
         public object Configure(bool enabled, int port, bool lan, string password)
         {
+            if (lan)
+                throw new ArgumentException("Direct LAN access is disabled. Use a trusted encrypted tunnel to localhost.");
             if (port < 1024 || port > 65535)
                 throw new ArgumentException("Choose a port between 1024 and 65535.");
             if (!String.IsNullOrEmpty(password))
@@ -125,7 +121,7 @@ namespace Laica
             Stop();
             settings.Enabled = enabled;
             settings.Port = port;
-            settings.Lan = lan;
+            settings.Lan = false;
             lastError = null;
             Disk.WriteText(configPath, json.Serialize(settings));
             if (enabled)
@@ -157,7 +153,7 @@ namespace Laica
         {
             try
             {
-                listener = new TcpListener(settings.Lan ? IPAddress.Any : IPAddress.Loopback, settings.Port);
+                listener = new TcpListener(IPAddress.Loopback, settings.Port);
                 listener.Start();
                 stopping = false;
                 acceptor = new Thread(AcceptLoop) { IsBackground = true, Name = "laica-remote" };
@@ -688,12 +684,9 @@ namespace Laica
         }
 
         // A page on another site must not be able to talk to this server through the visitor's browser: a request that names an origin
-        // has to come from this server's own address, and on this computer only (not LAN) the address must be a loopback one, which also
-        // defeats DNS rebinding.
+        // has to come from this server's own address. Only loopback hostnames are allowed.
         bool HostAllowed(Req r)
         {
-            if (settings.Lan)
-                return true;
             string host;
             if (!r.Headers.TryGetValue("Host", out host) || host.Length == 0)
                 return true;

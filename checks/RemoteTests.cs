@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
@@ -79,6 +80,12 @@ public static class RemoteTests
         }
     }
 
+    static bool LoopbackOnly(int port)
+    {
+        var addresses = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Where(a => a.Port == port).ToArray();
+        return addresses.Length > 0 && addresses.All(a => IPAddress.IsLoopback(a.Address));
+    }
+
     public static int Main()
     {
         string root = Path.Combine(Path.GetTempPath(), "laica-remote-test-" + Guid.NewGuid().ToString("N"));
@@ -114,9 +121,20 @@ public static class RemoteTests
                     noPw = true;
                 }
                 Check(noPw, "remote: cannot be enabled without a password");
+                bool lanRefused = false;
+                try
+                {
+                    remote.Configure(true, port, true, "correct-horse-battery");
+                }
+                catch (ArgumentException)
+                {
+                    lanRefused = true;
+                }
+                Check(lanRefused && !(bool)((Dictionary<string, object>)remote.Status())["Running"], "remote: direct LAN access is refused");
                 remote.Configure(true, port, false, "correct-horse-battery");
                 var st = (Dictionary<string, object>)remote.Status();
                 Check((bool)st["Running"] && (bool)st["HasPassword"], "remote: server starts once configured");
+                Check(LoopbackOnly(port), "remote: HTTP server only binds a loopback interface");
                 string baseUrl = "http://127.0.0.1:" + port;
                 Check(
                     Do("GET", baseUrl + "/", null, null).Contains("hello-laica") && status == 200,
@@ -283,6 +301,19 @@ public static class RemoteTests
                     refused = true;
                 }
                 Check(refused, "remote: turning it off closes the port");
+            }
+            string config = Path.Combine(data, "remote.json");
+            var legacy = Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(config));
+            legacy["Enabled"] = true;
+            legacy["Lan"] = true;
+            File.WriteAllText(config, Json.Serialize(legacy));
+            using (var migrated = new RemoteServer(backend, data, assets))
+            {
+                var st = (Dictionary<string, object>)migrated.Status();
+                Check(
+                    (bool)st["Running"] && !(bool)st["Lan"] && LoopbackOnly(port),
+                    "remote: legacy LAN configs start on loopback only"
+                );
             }
             backend.Dispose();
         }

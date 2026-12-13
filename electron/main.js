@@ -166,7 +166,7 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false, // the preload needs webUtils; it never loads remote code
+      sandbox: true,
       spellcheck: true,
     },
   });

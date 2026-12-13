@@ -101,7 +101,9 @@ namespace Laica
         public object Configure(bool enabled, int port, bool lan, string password)
         {
             if (lan)
-                throw new ArgumentException("Direct LAN access is disabled. Use a trusted encrypted tunnel to localhost.");
+                throw new ArgumentException(
+                    "Direct LAN access is disabled. Use a trusted encrypted tunnel to localhost."
+                );
             if (port < 1024 || port > 65535)
                 throw new ArgumentException("Choose a port between 1024 and 65535.");
             if (!String.IsNullOrEmpty(password))

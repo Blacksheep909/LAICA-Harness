@@ -82,7 +82,11 @@ public static class RemoteTests
 
     static bool LoopbackOnly(int port)
     {
-        var addresses = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Where(a => a.Port == port).ToArray();
+        var addresses = IPGlobalProperties
+            .GetIPGlobalProperties()
+            .GetActiveTcpListeners()
+            .Where(a => a.Port == port)
+            .ToArray();
         return addresses.Length > 0 && addresses.All(a => IPAddress.IsLoopback(a.Address));
     }
 
@@ -130,7 +134,10 @@ public static class RemoteTests
                 {
                     lanRefused = true;
                 }
-                Check(lanRefused && !(bool)((Dictionary<string, object>)remote.Status())["Running"], "remote: direct LAN access is refused");
+                Check(
+                    lanRefused && !(bool)((Dictionary<string, object>)remote.Status())["Running"],
+                    "remote: direct LAN access is refused"
+                );
                 remote.Configure(true, port, false, "correct-horse-battery");
                 var st = (Dictionary<string, object>)remote.Status();
                 Check((bool)st["Running"] && (bool)st["HasPassword"], "remote: server starts once configured");

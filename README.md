@@ -94,4 +94,4 @@ LAICA keeps everything on your computer. It has no accounts, no telemetry and no
 
 ## License
 
-LAICA's own code, documentation and images are released into the public domain under [The Unlicense](LICENSE). Do whatever you like with them. Third-party components keep their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+See [LICENSE](LICENSE) for the split. Previously published material keeps its original terms. Future original code uses PolyForm Noncommercial 1.0.0; new original documentation and images use CC BY-NC 4.0. Third-party material keeps its original licenses.

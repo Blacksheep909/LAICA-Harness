@@ -1,6 +1,6 @@
 # Third-party notices
 
-LAICA's own code, documentation and images are released into the public domain under [The Unlicense](LICENSE). That does not and cannot change the licences of the software below. Each component keeps its own licence and copyright notice; copies of the licence texts are in [licenses/](licenses/) and are shipped inside every LAICA build (`build/licenses`).
+See [LICENSE](LICENSE) for the terms on previously published and new LAICA material. This does not change the licences of the software below. Each component keeps its own licence and copyright notice; copies of the licence texts are in [licenses/](licenses/) and are shipped inside every LAICA build (`build/licenses`).
 
 ## Bundled in the program
 

@@ -1,6 +1,6 @@
 # Third-party notices
 
-See [LICENSE](LICENSE) for the terms on previously published and new LAICA material. This does not change the licences of the software below. Each component keeps its own licence and copyright notice; copies of the licence texts are in [licenses/](licenses/) and are shipped inside every LAICA build (`build/licenses`).
+For LAICA itself, see the [README](README.md#license). Each component keeps its own licence and copyright notice; copies of the licence texts are in [licenses/](licenses/) and are shipped inside every LAICA build (`build/licenses`).
 
 ## Bundled in the program
 

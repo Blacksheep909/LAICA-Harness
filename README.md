@@ -94,4 +94,6 @@ LAICA keeps everything on your computer. It has no accounts, no telemetry and no
 
 ## License
 
-See [LICENSE](LICENSE) for the split. Previously published material keeps its original terms. Future original code uses PolyForm Noncommercial 1.0.0; new original documentation and images use CC BY-NC 4.0. Third-party material keeps its original licenses.
+New original code: [PolyForm Noncommercial 1.0.0](LICENSE). New original docs and images: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). [Earlier material](https://github.com/Blacksheep909/LAICA-Harness/blob/3858e7329ba604ccdf502885da513193121e56a4/LICENSE) keeps its Unlicense terms where applicable. Third-party terms are unchanged.
+
+Required Notice: Copyright (c) 2026 Charlie Frater (https://github.com/Blacksheep909/LAICA-Harness)
